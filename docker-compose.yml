@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: orayan-backend
+    environment:
+      - PORT=3001
+      - JWT_SECRET=change-this-to-a-strong-random-secret
+      - DATA_DIR=/app/data
+    volumes:
+      - orayan-data:/app/data
+    restart: unless-stopped
+    networks:
+      - orayan-net
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: orayan-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - orayan-net
+
+volumes:
+  orayan-data:
+
+networks:
+  orayan-net:
+    driver: bridge
